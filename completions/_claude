@@ -1,7 +1,8 @@
 #compdef claude claude-code
 
 # Completions for the Claude Code CLI. The issue #17 updates were checked
-# against affected --help output in Claude Code 2.1.325. The drift script
+# against affected --help output in Claude Code 2.1.325, and the #25
+# additions against 2.1.348 and 2.1.352. The drift script
 # compares the installed CLI's help with this file.
 
 # Main completion function
@@ -11,6 +12,7 @@ _claude_code() {
 
     local -a commands
     commands=(
+        'accept-program:Allow a moved or newly installed program, or list changes'
         'agents:Manage background agents'
         'attach:Open a background session in this terminal'
         'auth:Manage authentication'
@@ -41,6 +43,7 @@ _claude_code() {
         '*--add-dir[Additional directories to allow tool access to]:directory:_files -/' \
         '--agent[Agent for the current session]:agent:' \
         '--agents[JSON object defining custom agents, or a file with --print]:json or file:_files' \
+        '--allow-account-switch[Allow --print to resume a session started with another account or API key]' \
         '--allow-dangerously-skip-permissions[Enable bypassing permission checks as an option]' \
         '*'{--allowedTools,--allowed-tools}'[Tool names to allow]:tools:' \
         '--append-system-prompt[Append a system prompt to the default]:prompt:' \
@@ -111,6 +114,11 @@ _claude_code() {
             ;;
         args)
             case $line[1] in
+                accept-program)
+                    _arguments \
+                        {-h,--help}'[Display help]' \
+                        '1::path:_files'
+                    ;;
                 agents)
                     _claude_code_agents
                     ;;
@@ -132,7 +140,9 @@ _claude_code() {
                     _claude_code_mcp
                     ;;
                 gateway)
+                    # Only config is available. A variadic spec would consume the next option.
                     _arguments \
+                        '--check[Run checks and exit without starting the gateway]:checks:(config)' \
                         '--config[Path to gateway YAML config]:path:_files -g "*.(yaml|yml)"' \
                         {-h,--help}'[Display help]'
                     ;;
@@ -649,6 +659,7 @@ _claude_code_mcp() {
                         {-h,--help}'[Display help]' \
                         {-s,--scope}'[Configuration scope]:scope:(local user project)' \
                         {-t,--transport}'[Transport type]:transport:(stdio sse http)' \
+                        '--web[Add a connector to claude.ai]' \
                         '1:name:' \
                         '2:command or url:_files' \
                         '*:args:_files'
